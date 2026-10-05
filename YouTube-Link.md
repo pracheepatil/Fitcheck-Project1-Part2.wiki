@@ -4,7 +4,6 @@
 
 - **Project:** Project 1 Part 2
 - **Application:** FitCheck
-- **Group Members:** Add all group member names
 - **GitHub Repository:** [FitCheck Project 1 Part 2](https://github.com/pracheepatil/Fitcheck-Project1-Part2)
 
 ## Project Demonstration Video
