@@ -73,4 +73,81 @@ The Docker container was started locally using:
 
 `docker run -d -p 8080:80 --name fitcheck-container fitcheck-app`
 
+The container was checked using:
 
+`docker ps`
+
+<img width="1119" height="257" alt="docker_creation_port80" src="https://github.com/user-attachments/assets/193b4311-2c05-4497-80b1-60c711fb0e5b" />
+<img width="1022" height="509" alt="docker-final-creation" src="https://github.com/user-attachments/assets/de0e2f6d-5f34-420e-bfae-f12d050a1967" />
+
+## Creating the Amazon EC2 Instance
+
+An Ubuntu EC2 instance was created from the AWS Console inside the Learner Lab environment.
+
+The EC2 instance configuration included:
+* Ubuntu AMI
+* Appropriate instance type provided by the Learner Lab
+* Key pair for SSH access
+* Security group
+* Public IPv4 address
+* HTTP access on port 80
+* SSH access on port 22
+
+<img width="1727" height="899" alt="aws_fitcheck_instance" src="https://github.com/user-attachments/assets/f39ac85a-751d-4a38-a1aa-8941b9ce75d4" />
+
+## Running the Docker Container
+
+The Docker container was started on port 80 using:
+The running container was verified using:
+
+```bash
+sudo docker ps
+```
+<img width="1119" height="257" alt="docker_creation_port80" src="https://github.com/user-attachments/assets/65783045-3f6b-4f0b-958c-b3bbb70833db" />
+
+## Testing the Application on EC2
+
+The deployed application was opened in a web browser using the EC2 public IPv4 address:
+
+```text
+[http://YOUR_EC2_PUBLIC_IPV4](http://52.45.53.193)
+```
+
+The application was successfully displayed through the Docker container.
+
+### Screenshot: Deployed FitCheck Website
+
+<img width="1725" height="988" alt="site_view_finalip" src="https://github.com/user-attachments/assets/f3c4fb6f-bdb5-4d5e-912b-599d7a796194" />
+
+## Application Features Verified
+
+The deployed website was tested to confirm that the following features were working:
+
+* React pages loaded correctly.
+* Navigation links worked.
+* Bootstrap styling was displayed.
+* JavaScript interactions worked.
+* Images and static files loaded.
+* Main website pages opened correctly.
+* The website was accessible through the EC2 public IPv4 address.
+
+The deployment process was:
+
+```text
+GitHub Repository
+        ↓
+Ubuntu EC2 Instance
+        ↓
+Docker Image
+        ↓
+Docker Container
+        ↓
+FitCheck Website
+```
+The deployed website was accessed using:
+
+```text
+[http://YOUR_EC2_PUBLIC_IPV4](http://52.45.53.193)
+```
+
+**Deployed Website:** [View FitCheck Website](http://52.45.53.193)
