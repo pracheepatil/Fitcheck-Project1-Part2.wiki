@@ -2,7 +2,7 @@
 
 - **Group Members:**
   - Prachee Patil
-  - Varsha Anand
+  - Varsha Vinod
   - Vinanti Pansari
 - **Course:** MS Computer Science - Web Systems
 - **Project:** Fitcheck Project 1 Part 2
