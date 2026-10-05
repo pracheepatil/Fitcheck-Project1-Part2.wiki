@@ -2,40 +2,41 @@
 
 ## Project Information
 
-- **Project:** Fitcheck Project 1 Part 2
+- **Project:** Project 1 Part 2
 - **Application:** FitCheck
 - **Cloud Platform:** AWS Academy Learner Lab
 - **AWS Service:** Amazon EC2
-- **GitHub Repository:** [FitCheck Project 1 Part 2](https://github.com/pracheepatil/Fitcheck-Project1-Part2)
+- **Operating System:** Ubuntu
+- **Repository:** [FitCheck Project 1 Part 2](https://github.com/pracheepatil/Fitcheck-Project1-Part2)
 
-## Purpose
+## Current Deployed Website
 
-This page explains the two special issues related to stopping, restarting, and rebooting an Amazon EC2 instance.
+The FitCheck application was deployed on an Amazon EC2 Ubuntu instance using Docker.
 
-The topics covered are:
+**Deployed Website:** [Open FitCheck Website](http://52.45.53.193)
 
-1. What happens when an EC2 instance stops running?
-2. How can an EC2 instance be saved, restored, or duplicated?
-3. What happens when an EC2 instance is rebooted?
-4. How can a stable public URL be maintained?
-5. What costs are involved?
-6. Can these actions be performed in AWS Academy Learner Lab?
+## Introduction
+
+This page explains the behavior of Amazon EC2 instances when they are stopped, rebooted, restored, or assigned a public IP address. It also discusses AMIs, EBS snapshots, Elastic IP addresses, AWS costs, and the availability of these features in the AWS Academy Learner Lab.
+
+The information is based on AWS EC2 documentation and the standard behavior of EC2 resources.
 
 ---
 
 # Special Issue 1: What Happens When an EC2 Instance Stops Running?
 
-## Difference Between Stop, Reboot, and Terminate
+## Difference Between Stopping and Terminating
 
-Amazon EC2 has three different actions:
+Stopping an EC2 instance is different from terminating an EC2 instance.
 
-| Action | Description | Data and IP Address |
-|---|---|---|
-| **Reboot** | Restarts the operating system while keeping the instance on the same host | EBS data and private IP remain; public IP normally remains |
-| **Stop and Start** | Shuts down the instance and starts it again later | EBS data remains; automatically assigned public IPv4 may change |
-| **Terminate** | Permanently deletes the instance | Instance data and resources may be permanently deleted |
+When an instance is stopped, the instance can normally be started again. When an instance is terminated, the instance is permanently deleted and may not be recoverable.
 
-Stopping an instance is different from terminating it. A stopped EC2 instance can normally be started again. A terminated instance cannot normally be recovered unless a backup, snapshot, or AMI was created.
+| Action | Result |
+|---|---|
+| Reboot | Restarts the operating system |
+| Stop | Shuts down the instance but keeps the EBS volume |
+| Start | Starts a previously stopped instance |
+| Terminate | Permanently deletes the instance |
 
 ## What Happens When an Instance Is Stopped?
 
@@ -43,151 +44,102 @@ When an EC2 instance is stopped:
 
 - The operating system shuts down.
 - Data stored in RAM is lost.
-- Data stored on temporary instance-store disks can be lost.
+- Running processes are stopped.
+- Temporary instance-store data may be lost.
 - Data stored on Amazon EBS volumes normally remains.
-- The EC2 instance itself remains available to start again.
-- The automatically assigned public IPv4 address can change after the instance is started.
-- The private IP address normally remains associated with the network interface.
-- EC2 compute charges stop while the instance is stopped.
-- EBS volume and snapshot storage charges can continue.
+- Installed applications and files on the EBS root volume normally remain.
+- The automatically assigned public IPv4 address may change when the instance is started again.
+- EC2 compute charges normally stop while the instance is stopped.
+- EBS storage charges continue while the EBS volume exists.
 
-The FitCheck project files stored on the EBS root volume remain available after a normal stop and start. However, unsaved information in memory and temporary instance-store data should not be assumed to survive.
+For the FitCheck project, the source code and Docker files stored on the EBS volume would normally remain after a stop and start operation. However, unsaved information in memory would be lost.
 
-## What Data Is Lost?
+## How Can the Instance Be Protected?
 
-The following information can be lost when the instance stops:
+The instance can be protected by creating backups before stopping or terminating it.
 
-- Unsaved data stored in RAM
-- Temporary files stored on instance-store volumes
-- Processes that were running
-- Temporary session information
-- The automatically assigned public IPv4 address
+The available backup options include:
 
-The following information normally persists:
+1. Creating an Amazon Machine Image.
+2. Creating an EBS snapshot.
+3. Saving application files in GitHub.
+4. Copying important files to Amazon S3.
+5. Using an Elastic IP address to preserve a public address.
 
-- Files stored on the EBS root volume
-- Files stored on attached EBS volumes
-- Installed software stored on the EBS volume
-- Docker files stored on the EBS volume
-- The private IPv4 address
+## Creating an Amazon Machine Image
 
-## How to Protect the EC2 Instance
+An Amazon Machine Image, or AMI, is a reusable copy of an EC2 instance. An AMI can contain:
 
-To protect the server and application, backups should be created before stopping or terminating the instance.
+- The Ubuntu operating system.
+- Installed software.
+- Application files.
+- Docker configuration.
+- EBS volume data.
+- Server configuration.
 
-The main backup options are:
+An AMI can be used to create a new EC2 instance with the same configuration as the original instance.
 
-1. Create an Amazon Machine Image (AMI).
-2. Create an EBS snapshot.
-3. Copy important files to Amazon S3.
-4. Store the source code in GitHub.
-5. Use an Elastic IP address for a stable public address.
-
----
-
-# Creating an AMI Backup
-
-An Amazon Machine Image, also called an AMI, is a reusable image of an EC2 instance. It can include:
-
-- The operating system
-- Installed software
-- Application files
-- Docker configuration
-- EBS volume data
-- Server settings
-
-An AMI can be used to launch a new EC2 instance that is similar to the original instance.
-
-## Creating an AMI from the EC2 Console
-
-The following steps were used to create an AMI:
-
-1. Open the AWS Academy Learner Lab.
-2. Start the lab.
-3. Open the AWS Console.
-4. Open the **EC2** service.
-5. Select **Instances**.
-6. Select the FitCheck EC2 instance.
-7. Select **Actions**.
-8. Select **Image and templates**.
-9. Select **Create image**.
-10. Enter an image name, such as `fitcheck-backup-ami`.
-11. Add a description.
-12. Select **Create image**.
-13. Open **AMIs** in the EC2 navigation menu.
-14. Confirm that the AMI is available.
-
-
-Steps:
+The general process is:
 
 1. Open the EC2 Console.
-2. Select **AMIs**.
-3. Select the `fitcheck-backup-ami`.
-4. Select **Launch instance from AMI**.
-5. Choose an available instance type.
-6. Select or create a key pair.
-7. Select a security group.
-8. Allow HTTP traffic on port 80.
-9. Launch the new instance.
-10. Wait for the instance to enter the running state.
-11. Connect to the new instance using SSH.
-12. Confirm that the FitCheck files and Docker configuration are available.
+2. Select the EC2 instance.
+3. Choose **Actions**.
+4. Choose **Image and templates**.
+5. Select **Create image**.
+6. Enter an AMI name and description.
+7. Create the image.
+8. Use the AMI later to launch a new instance.
 
-## Restoring Data Using an EBS Snapshot
+## Restoring or Duplicating an Instance
 
-An EBS snapshot is a point-in-time backup of an EBS volume.
+After an AMI is created, it can be used to restore or duplicate the instance.
 
-A snapshot can be used to:
+The AMI can be selected from the EC2 Console and used to launch a new instance. The new instance can contain the same operating system, application files, installed software, and Docker configuration.
 
-- Preserve application data
-- Restore an EBS volume
-- Create a new volume
-- Recover files after a problem
-- Attach the restored volume to another EC2 instance
+This is useful if:
 
-AWS EBS snapshots are incremental, which means that after the first snapshot, only changed blocks are stored.
+- The original instance is damaged.
+- The instance is accidentally terminated.
+- A second copy of the application is needed.
+- The application needs to be moved to another EC2 instance.
 
-## Using Amazon S3 for Backup
+## EBS Snapshots
 
-Important files can also be copied to Amazon S3. Examples include:
+An EBS snapshot is a point-in-time backup of an EBS volume. It can be used to restore data or create a new EBS volume.
 
-- Project source code
-- Docker files
-- Configuration files
-- Database backups
-- Deployment documentation
-- Application assets
+An EBS snapshot can protect:
 
-The GitHub repository was used to preserve the FitCheck source code. An AMI or EBS snapshot can preserve the EC2 server environment.
+- Application files.
+- Docker files.
+- Configuration files.
+- Website data.
+- Operating system data stored on the EBS volume.
 
-An EBS-backed AMI is stored and managed by AWS using EBS snapshots. It is not necessary to manually copy the AMI files into a personal S3 bucket for normal AMI restoration.
+EBS snapshots are stored and managed by AWS. They can be used to recreate an EBS volume later.
 
----
+## Costs Involved
 
-# Cost Considerations for Special Issue 1
+The possible costs for this solution include:
 
-The following costs may apply:
-
-| Resource | Cost Consideration |
+| AWS Resource | Cost |
 |---|---|
 | Running EC2 instance | Compute charges while the instance is running |
-| Stopped EC2 instance | Usually no compute charge, but attached EBS storage continues charging |
+| Stopped EC2 instance | No normal compute charge, but attached EBS storage can still be charged |
 | EBS volume | Storage charges continue while the volume exists |
-| EBS snapshot | Snapshot storage charges apply |
-| AMI | AMI-related EBS snapshots can create storage charges |
-| S3 | Storage and data transfer charges may apply if files are stored in S3 |
-| Public IPv4 address | AWS charges for public IPv4 addresses according to current AWS pricing |
-| Elastic IP address | Public IPv4 charges apply whether associated or idle |
+| EBS snapshot | Snapshot storage charges may apply |
+| AMI | AMI-related EBS snapshots may create storage charges |
+| Amazon S3 | Storage and data transfer charges may apply |
+| Public IPv4 address | Public IPv4 charges may apply |
 
-The AWS Academy Learner Lab may provide credits or restrict certain services. The exact cost depends on the Learner Lab account and AWS Region.
+The exact costs depend on the AWS Region, the amount of storage, and the current AWS pricing.
 
-To avoid unnecessary charges:
+To reduce charges, unused EC2 instances, EBS volumes, snapshots, AMIs, and Elastic IP addresses should be deleted or released.
 
-- Stop the EC2 instance when it is not being used.
-- Delete unused EBS volumes.
-- Delete old snapshots and AMIs when they are no longer needed.
-- Release unused Elastic IP addresses.
-- Stop the Learner Lab session when the work is complete.
+## Answer to Special Issue 1
+
+When an EC2 instance stops, RAM data and temporary instance-store data can be lost. Data stored on EBS volumes normally remains. The instance can be started again, but its automatically assigned public IPv4 address may change.
+
+The instance can be protected by creating an AMI, EBS snapshot, GitHub backup, or Amazon S3 backup. An AMI can be used later to restore or duplicate the original instance.
 
 ---
 
@@ -199,152 +151,164 @@ A reboot restarts the operating system on the same EC2 instance.
 
 When an instance is rebooted:
 
-- The instance remains on the same host in most situations.
 - The operating system restarts.
-- The EBS data remains.
+- The EC2 instance remains available.
+- EBS data remains.
 - The private IPv4 address remains.
-- The public IPv4 address normally remains.
-- The Docker container may need to be started again unless it is configured to restart automatically.
+- The public IPv4 address normally remains the same.
+- Running processes stop and start again.
+- Docker containers may need to be restarted.
 - EC2 billing continues during the reboot.
 
-A reboot is similar to restarting a regular computer. It is not the same as stopping and starting the instance.
+A reboot is similar to restarting a normal computer.
 
-## Important Difference: Reboot Versus Stop and Start
+## Reboot Versus Stop and Start
 
-| Operation | Public IP Result |
+The public IP address usually changes after a **stop and start**, not after a normal reboot.
+
+| Operation | Public IP Address |
 |---|---|
-| Reboot | Public IP normally remains the same |
-| Stop and start | Automatically assigned public IPv4 address can change |
-| Terminate and create a new instance | New public IP address is normally assigned |
-| Elastic IP attached | Stable public IP can be maintained |
+| Reboot | Normally remains the same |
+| Stop and start | Automatically assigned public IPv4 may change |
+| Terminate and create a new instance | A new public IPv4 address is normally assigned |
+| Elastic IP attached | A stable public IPv4 address can be used |
 
----
+Therefore, if the instance is only rebooted, the FitCheck website URL normally continues to use the same address. If the instance is stopped and started, the public IP address may change.
 
-# What Happens to the Website URL?
+## Why Could the Website URL Change?
 
-The website was accessed using the EC2 public IPv4 address:
+The current FitCheck website is available at:
+
+**Current Website URL:** [Open FitCheck Website](YOUR_ACTUAL_EC2_WEBSITE_URL)
+
+If an EC2 instance is stopped and started again, AWS may assign a different public IPv4 address. In that situation, the previous IP address may no longer open the website.
+
+For example:
 
 ```text
-[http://YOUR_EC2_PUBLIC_IPV4](http://52.45.53.193)
+Previous address: http://OLD_PUBLIC_IP
+Possible new address: http://NEW_PUBLIC_IP
 ```
 
-If the EC2 instance is stopped and started, the automatically assigned public IPv4 address may change. This means that the old website URL may no longer work.
+The application files may still be available, but the old IP address may no longer point to the EC2 instance.
 
-The Docker container and website files may still be available, but the public address used to reach the server may be different.
+## Options for Publishing a Stable URL
 
----
+### Option 1: Elastic IP Address
 
-# Options for Publishing a Stable Public URL
+An Elastic IP address is a static public IPv4 address that can be associated with an EC2 instance.
 
-## Option 1: Use an Elastic IP Address
+Using an Elastic IP allows the website to keep the same public address after the instance is stopped and started.
 
-An Elastic IP address is a static public IPv4 address that can be associated with the EC2 instance.
-
-The Elastic IP can remain the same when the instance is stopped and started, as long as it is correctly associated with the instance or network interface.
-
-Steps:
-
-1. Open the EC2 Console.
-2. Select **Elastic IPs**.
-3. Select **Allocate Elastic IP address**.
-4. Select **Allocate**.
-5. Select the new Elastic IP address.
-6. Select **Actions**.
-7. Select **Associate Elastic IP address**.
-8. Select the FitCheck EC2 instance.
-9. Select **Associate**.
-10. Use the Elastic IP address to access the website.
-
-The website URL would then be:
+Example:
 
 ```text
 http://YOUR_ELASTIC_IP
 ```
 
-## Option 2: Use a Domain Name
+The general process is:
+
+1. Open the EC2 Console.
+2. Select **Elastic IPs**.
+3. Choose **Allocate Elastic IP address**.
+4. Select the new Elastic IP.
+5. Choose **Actions**.
+6. Select **Associate Elastic IP address**.
+7. Select the EC2 instance.
+8. Associate the address with the instance.
+
+### Option 2: Domain Name
 
 A domain name can be connected to an Elastic IP address using DNS.
 
-For example:
+Example:
 
 ```text
 www.example.com
 ```
 
-The DNS record would point to:
+The domain name points to the Elastic IP address, allowing users to access the website using a consistent URL.
 
-```text
-YOUR_ELASTIC_IP
-```
+A domain name was not required for this project. The EC2 public IPv4 address was used to demonstrate the deployed FitCheck website.
 
-A domain name was not required for this project. The EC2 public IPv4 address was used to demonstrate the deployed website.
+### Option 3: Update the Website URL
 
-## Option 3: Update the Published URL
+If an Elastic IP cannot be used, the new public IPv4 address can be copied from the EC2 Console after the instance starts.
 
-If an Elastic IP cannot be used in the Learner Lab, the new public IPv4 address can be found in the EC2 Console after the instance starts.
+The GitHub Wiki, PDF, and project documentation can then be updated with the new address.
 
-The Wiki page and PDF can then be updated with the new URL.
+## Fees for Elastic IP and Public IPv4 Addresses
 
----
+AWS charges for public IPv4 addresses. These charges can apply to:
 
-# Fees for Public IP Addresses and Elastic IP Addresses
+- Automatically assigned public IPv4 addresses.
+- Elastic IP addresses associated with resources.
+- Elastic IP addresses that are not associated with a resource.
+- Elastic IP addresses associated with stopped resources.
 
-AWS charges for public IPv4 addresses. This includes public IPv4 addresses automatically assigned to EC2 instances and Elastic IP addresses.
+The exact price depends on the AWS Region and the current AWS pricing.
 
-Potential charges include:
+Unused Elastic IP addresses should be released to avoid unnecessary charges.
 
-- Public IPv4 address associated with a running instance.
-- Elastic IP address associated with a running instance.
-- Elastic IP address that is not associated with a resource.
-- Elastic IP address associated with a stopped instance.
-- Data transfer and related AWS services.
+## Can This Be Done in AWS Academy Learner Lab?
 
-The exact rate depends on the AWS Region and current AWS pricing.
+The availability of AMI creation, EBS snapshots, and Elastic IP addresses depends on the permissions and limits configured for the AWS Academy Learner Lab.
 
----
+These features can be used when they are enabled in the Learner Lab account. The AWS Console should be checked to confirm the available options, service limits, and any restrictions.
 
-# Can This Be Done in AWS Academy Learner Lab?
+The Learner Lab may allow:
 
-The answer depends on the permissions and restrictions configured for the specific AWS Academy Learner Lab.
+- Creating an EC2 instance.
+- Rebooting an EC2 instance.
+- Stopping and starting an EC2 instance.
+- Creating an AMI.
+- Creating EBS snapshots.
+- Allocating an Elastic IP address.
 
-The following activities are generally possible when the required permissions are available:
+However, the Learner Lab may restrict:
 
-- Create an EC2 instance.
-- Stop and start an EC2 instance.
-- Reboot an EC2 instance.
-- Create an AMI.
-- Create an EBS snapshot.
-- Create and associate an Elastic IP.
-- Configure security group rules.
-- Install Docker on Ubuntu.
+- Some AWS services.
+- Elastic IP addresses.
+- AMI creation.
+- Instance types.
+- The number of EC2 instances.
+- AWS Regions.
+- Available lab credits.
 
-However, AWS Academy Learner Lab may restrict:
-
-- Certain AWS services.
-- Some instance types.
-- Elastic IP allocation.
-- AMI creation or copying.
-- Resource quotas.
-- Maximum running instances.
-- Available AWS Regions.
-- Total lab credits and lab time.
-
----
-
-# Final Answers
-
-## Answer to Special Issue 1
-
-When an EC2 instance stops, RAM data and temporary instance-store data can be lost. Data stored on EBS volumes normally remains. The EC2 instance can be started again, but the automatically assigned public IPv4 address may change.
-
-To protect the instance, an AMI, EBS snapshot, GitHub backup, or S3 backup can be created. An AMI can later be used to restore or duplicate the EC2 instance.
-
-The costs may include EBS storage, EBS snapshot storage, AMI-related snapshot storage, S3 storage, data transfer, and public IPv4 address charges. The EC2 compute charge normally stops while the instance is stopped.
+The availability of these features depends on the permissions and restrictions configured in AWS Academy Learner Lab.
 
 ## Answer to Special Issue 2
 
-A normal reboot restarts the operating system and normally keeps the same public IP address. A stop-and-start operation can assign a new public IPv4 address.
+A normal reboot restarts the operating system and normally keeps the same public IP address. A stop-and-start operation may assign a new public IPv4 address.
 
-If the website must have a stable public address, an Elastic IP can be associated with the instance. A domain name can also point to the Elastic IP.
+To publish the website using a stable address, an Elastic IP can be associated with the EC2 instance. A domain name can also be connected to the Elastic IP. Public IPv4 and Elastic IP charges may apply.
 
-Elastic IP and public IPv4 charges may apply. In AWS Academy Learner Lab, the ability to create AMIs, EBS snapshots, and Elastic IPs depends on the permissions and restrictions of the lab environment.
+The ability to use these features in AWS Academy Learner Lab depends on the permissions and restrictions configured for the lab.
+
+---
+
+# AWS References
+
+- [EC2 Stop and Start Behavior](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/how-ec2-instance-stop-start-works.html)
+- [EC2 Instance State Changes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)
+- [Creating an EBS-Backed AMI](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/creating-an-ami-ebs.html)
+- [Amazon EBS Snapshots](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-snapshots.html)
+- [EC2 Instance IP Addressing](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html)
+- [Elastic IP Addresses](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/elastic-ip-addresses-eip.html)
+- [AWS Public IPv4 Pricing](https://aws.amazon.com/vpc/pricing/)
+
+# Conclusion
+
+The special issues were answered through AWS documentation and analysis of EC2 behavior.
+
+The main conclusions are:
+
+- Stopping an EC2 instance normally preserves EBS data.
+- RAM and temporary instance-store data can be lost.
+- An AMI or EBS snapshot can be used to restore or duplicate an instance.
+- A normal reboot normally keeps the same public IP.
+- Stopping and starting an instance can change its public IP.
+- An Elastic IP can provide a stable public address.
+- AWS charges may apply for EBS storage, snapshots, public IPv4 addresses, Elastic IP addresses, and S3 storage.
+- AWS Academy Learner Lab permissions determine whether AMI, snapshot, and Elastic IP operations are available.
+- These special issues were researched but were not directly tested in the Learner Lab for this project.
