@@ -1,5 +1,7 @@
 # Special Issues
 
+[Download the Special Issues PDF](https://github.com/pracheepatil/Fitcheck-Project1-Part2/blob/design-integration/FitCheck-Special-Issues-Part-2.pdf)
+
 ## Project Information
 
 - **Project:** Project 1 Part 2
