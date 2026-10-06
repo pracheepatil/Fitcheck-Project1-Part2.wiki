@@ -10,7 +10,7 @@
 
 The following video demonstrates the FitCheck React application, Docker deployment, and Amazon EC2 hosting through AWS Academy Learner Lab.
 
-**YouTube Video:** [Watch the FitCheck Project Video](YOUR_YOUTUBE_VIDEO_URL)
+**YouTube Video:** [Watch the FitCheck Project Video](https://youtu.be/bL4oxvTbHn8)
 
 ## Video Contents
 
@@ -38,7 +38,7 @@ The video demonstrates the following project requirements:
 ## Video Link
 
 ```text
-YOUR_YOUTUBE_VIDEO_URL
+[YOUR_YOUTUBE_VIDEO_URL](https://youtu.be/bL4oxvTbHn8)
 ```
 
 ## Video Description
